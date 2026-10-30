@@ -1,0 +1,10 @@
+# OPTIONAL debug override: also publish the private engines on localhost so you can
+# call them directly (e.g. http://localhost:18080/v1/models, http://localhost:18000/docs).
+# Never use this on Elastic Beanstalk.
+services:
+  llama-engine:
+    ports:
+      - "127.0.0.1:18080:8080"
+  laya-engine:
+    ports:
+      - "127.0.0.1:18000:8000"

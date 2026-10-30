@@ -1,0 +1,9 @@
+# Shell scripts and Dockerfiles must keep LF endings, even when cloned on Windows
+# with core.autocrlf=true, otherwise /bin/sh fails with "\r: not found".
+*.sh          text eol=lf
+Dockerfile    text eol=lf
+*.py          text eol=lf
+*.yml         text eol=lf
+# Windows scripts use CRLF
+*.cmd         text eol=crlf
+*.ps1         text eol=crlf

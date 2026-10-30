@@ -1,0 +1,18 @@
+# Prevent heavy machine learning binary weights from tracking to GitHub
+*.gguf
+*.bin
+*.onnx
+*.safetensors
+*.part
+project3-ai-pipeline/models/
+
+# Local secrets / build output
+.env
+dist/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# React dashboard: dependencies and build output (the Docker image builds it)
+node_modules/
+project3-ai-pipeline/consumer-app/app/static/ui/

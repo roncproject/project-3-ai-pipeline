@@ -1,0 +1,5 @@
+consumer-app/
+laya-engine/
+windows/
+**/__pycache__/
+models/

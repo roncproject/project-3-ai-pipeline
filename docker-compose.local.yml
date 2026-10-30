@@ -1,0 +1,13 @@
+# Local development override (Windows 11 / Docker Desktop).
+# * Publishes the consumer app on http://localhost:8088 ONLY (127.0.0.1), replacing the
+#   production "80:8088" mapping (needs Docker Compose 2.24+ for !override).
+# * Keeps production security on (API key required); p3.ps1 creates a random local
+#   X_ADMIN_TOKEN in .env on first run.
+# * Swagger docs enabled; CF-Connecting-IP not trusted (no Cloudflare in front of a laptop).
+services:
+  ai-consumer-app:
+    ports: !override
+      - "127.0.0.1:8088:8088"
+    environment:
+      ENABLE_DOCS: "true"
+      TRUST_CF_CONNECTING_IP: "false"

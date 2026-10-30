@@ -1,0 +1,19 @@
+# MOCK mode: runs the full stack WITHOUT downloading any model (seconds to start).
+# Laya uses a keyword scorer, llama-engine is replaced by a small OpenAI-compatible stub.
+# Useful to test wiring, networking, limits and the API contract.
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml -f docker-compose.mock.yml up -d --build
+services:
+  llama-engine:
+    build: !override
+      context: ./project3-ai-pipeline/consumer-app
+    image: project3/llama-engine-mock:latest
+    entrypoint: !reset []
+    command: ["uvicorn", "app.mock_llama:app", "--host", "0.0.0.0", "--port", "8080"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+  laya-engine:
+    environment:
+      LAYA_BACKEND: mock

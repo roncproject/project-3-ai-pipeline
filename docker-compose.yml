@@ -1,0 +1,180 @@
+# =============================================================================
+# multideplo - root orchestration file (AWS Elastic Beanstalk, Docker platform
+# on Amazon Linux 2023, t3.medium: 2 vCPU / 4 GB RAM)
+#
+#   Production / EB :  docker compose up -d --build
+#   Local (Windows) :  see README.md  ->  .\p3.cmd up
+#
+# Notes
+#  * No "version:" key: it is obsolete in Compose v2 and only produces a warning.
+#  * deploy.resources.limits are honoured by "docker compose" (v2) without Swarm.
+#  * The AI engines publish NO host ports: they are only reachable on p3-ai-net.
+#  * ai-consumer-app is the only public entry point (host port 80 -> 8088).
+#  * Set X_ADMIN_TOKEN as an EB Environment property (never commit it).
+# =============================================================================
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"   # keeps container logs from filling the EB instance disk
+    max-file: "3"
+
+services:
+  # ===========================================================================
+  # EXISTING PRODUCTION FOOTPRINT (PROJECT 1) - keep your current definition
+  # ===========================================================================
+  # ruhrohgue:
+  #   image: roncproject/ruhrohgue:latest
+  #   ... configuration stays intact (it does not join p3-ai-net) ...
+
+  # ===========================================================================
+  # PROJECT 3: AI SUBSYSTEM COMPONENTS  (+ embedded React UI, spec v1.1.0)
+  # ===========================================================================
+
+  # Generative engine: SmolLM2-135M-Instruct (Q4_K_M GGUF) on llama.cpp server
+  llama-engine:
+    build:
+      context: ./project3-ai-pipeline
+      dockerfile: llama-engine/Dockerfile
+      args:
+        LLAMA_IMAGE: ${LLAMA_IMAGE:-ghcr.io/ggml-org/llama.cpp:server}
+    image: project3/llama-engine:latest
+    container_name: llama-engine
+    expose:
+      - "8080"
+    environment:
+      MODEL_FILE: ${LLAMA_MODEL_FILE:-SmolLM2-135M-Instruct-Q4_K_M.gguf}
+      MODEL_URL: ${LLAMA_MODEL_URL:-https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf}
+      LLAMA_CTX: ${LLAMA_CTX:-2048}
+      LLAMA_THREADS: ${LLAMA_THREADS:-2}
+      LLAMA_PARALLEL: "1"
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - p3-llama-models:/models
+    networks:
+      - p3-ai-net
+    cpu_shares: 512            # "Medium" CPU weight (default is 1024)
+    deploy:
+      resources:
+        limits:
+          memory: 400M
+          cpus: "1.50"
+    logging: *default-logging
+    restart: unless-stopped
+
+  # System 1 probabilistic decision engine: ModernBERT zero-shot (int8 ONNX)
+  laya-engine:
+    build: ./project3-ai-pipeline/laya-engine
+    image: project3/laya-engine:latest
+    container_name: laya-engine
+    expose:
+      - "8000"
+    environment:
+      LAYA_BACKEND: ${LAYA_BACKEND:-onnx}
+      LAYA_MODEL_REPO: ${LAYA_MODEL_REPO:-MoritzLaurer/ModernBERT-base-zeroshot-v2.0}
+      LAYA_ONNX_FILE: ${LAYA_ONNX_FILE:-onnx/model_quantized.onnx}
+      LAYA_DEFAULT_LABELS: ${PIPELINE_LABELS:-monument,sight,art,complaint}
+      LAYA_MAX_LENGTH: ${LAYA_MAX_LENGTH:-512}
+      LAYA_THREADS: ${LAYA_THREADS:-1}
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - p3-laya-models:/models
+    networks:
+      - p3-ai-net
+    cpu_shares: 256            # "Low" CPU weight
+    deploy:
+      resources:
+        limits:
+          memory: 550M
+          cpus: "1.00"
+    logging: *default-logging
+    restart: unless-stopped
+
+  # Dedicated internal pipeline orchestrator app
+  ai-consumer-app:
+    build: ./project3-ai-pipeline/consumer-app
+    image: project3/ai-consumer-app:latest
+    container_name: ai-consumer-app
+    depends_on:
+      - llama-engine
+      - laya-engine
+    expose:
+      - "8088"
+    # UI spec v1.1.0: the consumer app is the single public front door (port 80 ->
+    # Cloudflare). NOTE: host port 80 can only be bound by ONE container - if
+    # RuhRohgue already publishes 80 on this instance, set P3_PUBLIC_PORT (e.g. 8088)
+    # or route via a path/host rule on a reverse proxy / ALB instead.
+    # P3_BIND_ADDR=127.0.0.1 keeps the port off the internet (use with the Cloudflare
+    # Tunnel below, which reaches the app over the private p3-edge network instead).
+    ports:
+      - "${P3_BIND_ADDR:-0.0.0.0}:${P3_PUBLIC_PORT:-80}:8088"
+    environment:
+      NODE_ENV: production                 # from the UI spec; also switches the app to production mode
+      LLAMA_API_URL: http://llama-engine:8080/v1/chat/completions
+      LAYA_API_URL: http://laya-engine:8000/predict
+      PIPELINE_LABELS: ${PIPELINE_LABELS:-monument,sight,art,complaint}
+      CONFIDENCE_THRESHOLD: ${CONFIDENCE_THRESHOLD:-0.45}
+      LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-200}
+      LLM_TEMPERATURE: ${LLM_TEMPERATURE:-0.3}
+      # Universal token validation on all /api/* routes. Fail closed: if X_ADMIN_TOKEN
+      # is not set, /api/* answers 503 instead of being open to the internet.
+      API_KEY: ${X_ADMIN_TOKEN:-}
+      REQUIRE_API_KEY: "true"
+      ENABLE_DOCS: ${ENABLE_DOCS:-false}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-60}
+      # Only safe when the EB security group admits Cloudflare IP ranges only.
+      TRUST_CF_CONNECTING_IP: ${TRUST_CF_CONNECTING_IP:-true}
+      OUTPUT_WEBHOOK_URL: ${OUTPUT_WEBHOOK_URL:-}
+    networks:
+      - p3-ai-net
+      - p3-edge
+    cpu_shares: 128            # "Low" CPU weight
+    deploy:
+      resources:
+        limits:
+          memory: 150M
+          cpus: "0.50"
+    logging: *default-logging
+    restart: unless-stopped
+
+  # OPTIONAL Cloudflare Tunnel connector (recommended). Starts only when the "tunnel"
+  # profile is active, e.g. EB Environment properties / .env:
+  #   COMPOSE_PROFILES=tunnel   CF_TUNNEL_TOKEN=<token from Cloudflare>
+  #   P3_BIND_ADDR=127.0.0.1    P3_PUBLIC_PORT=8088
+  # Outbound-only: no inbound port on the instance, encrypted end to end, and it frees
+  # host port 80 for RuhRohgue. In Cloudflare, route the hostname to
+  # http://ai-consumer-app:8088. It sits on p3-edge only, so it cannot reach the engines.
+  cloudflared:
+    image: cloudflare/cloudflared:${CLOUDFLARED_VERSION:-latest}
+    container_name: p3-cloudflared
+    profiles: ["tunnel"]
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CF_TUNNEL_TOKEN:-}
+    depends_on:
+      - ai-consumer-app
+    networks:
+      - p3-edge
+    deploy:
+      resources:
+        limits:
+          memory: 96M
+          cpus: "0.25"
+    logging: *default-logging
+    restart: unless-stopped
+
+networks:
+  # Isolated bridge for Project 3. Project 1 is not attached, so it cannot reach
+  # the engines. (Not "internal: true" because the engines download their model
+  # weights on first boot.)
+  p3-ai-net:
+    driver: bridge
+  # Edge network: only ai-consumer-app and the optional cloudflared connector.
+  p3-edge:
+    driver: bridge
+
+volumes:
+  # Model caches survive container restarts AND EB re-deployments
+  # (EB replaces /var/app/current, a bind mount there would re-download every deploy).
+  p3-llama-models:
+  p3-laya-models:
