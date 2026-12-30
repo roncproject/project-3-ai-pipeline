@@ -5,7 +5,7 @@
 #
 # Pin LLAMA_IMAGE to a specific build tag (e.g. ghcr.io/ggml-org/llama.cpp:server-b6xxx)
 # for reproducible production deploys; ":server" is a rolling tag.
-ARG LLAMA_IMAGE=ghcr.io/ggml-org/llama.cpp:server
+ARG LLAMA_IMAGE=ghcr.io/ggml-org/llama.cpp:server@sha256:78a923e719db95803ffc5d1ab7f2c34e75eaebf12aad0d22e4eeb2ecc6d1c97c
 FROM ${LLAMA_IMAGE}
 
 # Build context is project3-ai-pipeline/ (see docker-compose.yml)
