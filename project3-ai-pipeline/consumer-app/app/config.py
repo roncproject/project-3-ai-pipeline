@@ -53,6 +53,8 @@ class Settings:
     output_webhook_url: str | None = field(default_factory=lambda: os.getenv("OUTPUT_WEBHOOK_URL") or None)
     job_queue_max: int = field(default_factory=lambda: int(os.getenv("JOB_QUEUE_MAX", "100")))
     job_retention: int = field(default_factory=lambda: int(os.getenv("JOB_RETENTION", "500")))
+    # SQLite file that makes the async queue survive restarts ("" = memory only).
+    job_db_path: str = field(default_factory=lambda: os.getenv("JOB_DB_PATH", ""))
     job_workers: int = field(default_factory=lambda: int(os.getenv("JOB_WORKERS", "1")))
 
     # ---- public-exposure hardening (UI spec v1.1.0: port 80 behind Cloudflare) ----------

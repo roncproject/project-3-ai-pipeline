@@ -151,3 +151,36 @@ def test_validation():
     with make_client(make_settings()) as c:
         assert c.post("/api/process", json={"text": ""}).status_code == 422
         assert c.post("/api/generate", json={"prompt": "x", "max_tokens": 99999}).status_code == 422
+
+
+def test_jobs_survive_restart(tmp_path):
+    """#7: finished jobs stay readable and unfinished ones are re-queued after a restart."""
+    from app.pipeline import JobQueue, Pipeline
+    db = str(tmp_path / "jobs.db")
+    s = make_settings(job_db_path=db)
+    engines = Engines(s.laya_api_url, s.llama_api_url, 10)
+
+    first = JobQueue(s, Pipeline(s, engines))
+    first._open_db()                      # simulate a process that queued work then died
+    import asyncio
+
+    async def go():
+        first.queue = asyncio.Queue(maxsize=10)
+        a = first.submit("pending job", None, False)
+        b = first.submit("finished job", None, False)
+        b["status"], b["result"] = "done", {"status": "ok"}
+        first._save(b)
+        first._db.close()
+        return a["id"], b["id"]
+
+    a_id, b_id = asyncio.run(go())
+
+    async def restart():
+        second = JobQueue(s, Pipeline(s, engines))
+        second.start()
+        try:
+            return second.get(a_id)["status"], second.get(b_id)["status"], second.queue.qsize()
+        finally:
+            await second.stop()
+
+    assert asyncio.run(restart()) == ("queued", "done", 1)
