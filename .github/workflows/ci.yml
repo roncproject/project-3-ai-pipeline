@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Consumer app tests
+        working-directory: project3-ai-pipeline/consumer-app
+        run: |
+          pip install -r requirements.txt pytest
+          python -m pytest -q tests
+      - name: Laya engine tests
+        working-directory: project3-ai-pipeline/laya-engine
+        run: |
+          pip install -r requirements.txt pytest onnx   # onnx: builds the synthetic test model
+          python -m pytest -q tests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Dashboard (React) tests
+        working-directory: project3-ai-pipeline/consumer-app/frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
+  mock-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the mock stack (no model downloads)
+        env:
+          X_ADMIN_TOKEN: ci-token
+        run: |
+          docker compose -f docker-compose.yml -f docker-compose.mock.yml up -d --build
+      - name: Wait for readiness
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:80/health >/dev/null && break
+            sleep 5
+          done
+          curl -sf http://localhost:80/health
+      - name: Smoke test
+        run: |
+          H="X-API-Key: ci-token"
+          curl -s -o /dev/null -w "%{http_code}\n" http://localhost:80/api/status | grep -q 401
+          curl -sf -H "$H" http://localhost:80/api/status
+          curl -sf -H "$H" -H "Content-Type: application/json" \
+            -d '{"text":"Where can I see the Eiffel Tower?"}' http://localhost:80/api/process | tee /dev/stderr | grep -q '"route"'
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.yml -f docker-compose.mock.yml logs --no-color
+      - name: Tear down
+        if: always()
+        run: docker compose -f docker-compose.yml -f docker-compose.mock.yml down -v

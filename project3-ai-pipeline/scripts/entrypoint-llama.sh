@@ -45,12 +45,24 @@ else
     if [ -n "${HF_TOKEN:-}" ]; then AUTH_HEADER="Authorization: Bearer $HF_TOKEN"; fi
     # --fail: never save an HTML error page as a "model"; retries survive flaky links.
     # Download to a .part file and rename, so an interrupted download is never used.
-    if [ -n "$AUTH_HEADER" ]; then
-        curl --fail --location --retry 5 --retry-delay 5 --connect-timeout 30 \
-             -H "$AUTH_HEADER" -o "$TMP_PATH" "$MODEL_URL"
-    else
-        curl --fail --location --retry 5 --retry-delay 5 --connect-timeout 30 \
-             -o "$TMP_PATH" "$MODEL_URL"
+    # MODEL_URL_FALLBACK (e.g. an S3/CloudFront mirror) is tried if the primary fails.
+    fetch() {
+        if [ -n "$AUTH_HEADER" ] && [ "$1" = "$MODEL_URL" ]; then
+            curl --fail --location --retry 5 --retry-delay 5 --connect-timeout 30 \
+                 -H "$AUTH_HEADER" -o "$TMP_PATH" "$1"
+        else
+            curl --fail --location --retry 5 --retry-delay 5 --connect-timeout 30 \
+                 -o "$TMP_PATH" "$1"
+        fi
+    }
+    if ! fetch "$MODEL_URL"; then
+        if [ -n "${MODEL_URL_FALLBACK:-}" ]; then
+            echo "[llama-engine] Primary download failed - trying fallback: $MODEL_URL_FALLBACK"
+            fetch "$MODEL_URL_FALLBACK"
+        else
+            echo "[llama-engine] FATAL: download failed and MODEL_URL_FALLBACK is not set" >&2
+            exit 1
+        fi
     fi
     mv "$TMP_PATH" "$MODEL_PATH"
     echo "[llama-engine] Download complete ($(du -h "$MODEL_PATH" | cut -f1))."

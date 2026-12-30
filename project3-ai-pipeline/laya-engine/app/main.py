@@ -53,7 +53,8 @@ def _load_once(settings: Settings, state: EngineState) -> None:
             state.status = "downloading"
             model_dir = repo_cache_dir(settings.model_dir, settings.model_repo)
             ensure_files(settings.model_repo, ["config.json", "tokenizer.json", settings.onnx_file], model_dir,
-                         revision=settings.model_revision, endpoint=settings.hf_endpoint, token=settings.hf_token)
+                         revision=settings.model_revision, endpoint=settings.hf_endpoint, token=settings.hf_token,
+                         fallback_endpoint=settings.hf_endpoint_fallback)
             state.status = "loading"
             state.backend = OnnxZeroShot(model_dir, settings.onnx_file, settings.max_length, settings.threads,
                                          name=f"onnx:{settings.model_repo}/{settings.onnx_file}")

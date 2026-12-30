@@ -147,3 +147,30 @@ def test_onnx_backend_served_via_api(tmp_path):
         assert c.get("/health").status_code == 200
         r = c.post("/predict", json={"text": "recipe", "labels": ["sports", "cooking"]})
         assert r.status_code == 200 and r.json()["model"].startswith("onnx:")
+
+
+def test_download_falls_back_to_mirror(tmp_path, monkeypatch):
+    """#5: when the primary endpoint is down, the mirror (same path layout) is used."""
+    import httpx
+    from app import download
+
+    seen = []
+
+    def fake_stream(method, url, **kw):
+        seen.append(url)
+        if url.startswith("https://primary"):
+            raise httpx.ConnectError("down")
+        return _Ctx(b"weights")
+
+    class _Ctx:
+        def __init__(self, body): self.body = body
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def raise_for_status(self): pass
+        def iter_bytes(self, n): yield self.body
+
+    monkeypatch.setattr(download.httpx, "stream", fake_stream)
+    download.ensure_files("org/model", ["a.bin"], tmp_path, revision="abc", endpoint="https://primary",
+                          fallback_endpoint="https://mirror/", attempts=1)
+    assert (tmp_path / "a.bin").read_bytes() == b"weights"
+    assert seen == ["https://primary/org/model/resolve/abc/a.bin", "https://mirror/org/model/resolve/abc/a.bin"]

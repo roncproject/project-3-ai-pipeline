@@ -29,7 +29,8 @@ RUN pip install -r requirements.txt
 COPY app ./app
 COPY --from=ui /build/app/static/ui ./app/static/ui
 
-RUN useradd --create-home --uid 10001 consumer
+RUN useradd --create-home --uid 10001 consumer \
+    && mkdir /data && chown consumer /data   # job database volume (JOB_DB_PATH)
 USER consumer
 
 EXPOSE 8088

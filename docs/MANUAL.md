@@ -828,6 +828,10 @@ Set them locally in `.env`, and on EB as environment properties.
 | `LAYA_MODEL_REPO` / `LAYA_ONNX_FILE` | ModernBERT-base zero-shot / `onnx/model_quantized.onnx` | Laya model |
 | `LAYA_MAX_LENGTH` / `LAYA_THREADS` | `512` / `1` | Laya input length and threads |
 | `HF_TOKEN` | empty | Hugging Face token (only for gated models or rate limits) |
+| `HF_ENDPOINT_FALLBACK` | empty | mirror (S3/CloudFront, same `{repo}/resolve/{revision}/{file}` layout) used if Hugging Face is unreachable |
+| `LLAMA_MODEL_URL_FALLBACK` | empty | mirror URL for the SmolLM GGUF, tried if the primary download fails |
+| `P3_SWAP_MB` | `2048` | size of the swap file the EB prebuild hook creates (`.platform/hooks/prebuild/01_swap.sh`) |
+| `JOB_DB_PATH` | `/data/jobs.db` (compose) | SQLite file on the `p3-consumer-data` volume; async jobs survive restarts and deploys. Empty = memory only |
 
 `docker-compose.yml` fixes `NODE_ENV=production` and `REQUIRE_API_KEY=true`. Together they make the app refuse all API
 calls (503) when no key is configured.

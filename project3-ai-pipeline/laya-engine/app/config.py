@@ -18,6 +18,7 @@ class Settings:
     onnx_file: str = field(default_factory=lambda: os.getenv("LAYA_ONNX_FILE", "onnx/model_quantized.onnx"))
     model_dir: str = field(default_factory=lambda: os.getenv("LAYA_MODEL_DIR", "/models"))
     hf_endpoint: str = field(default_factory=lambda: os.getenv("HF_ENDPOINT", "https://huggingface.co").rstrip("/"))
+    hf_endpoint_fallback: str | None = field(default_factory=lambda: os.getenv("HF_ENDPOINT_FALLBACK") or None)
     hf_token: str | None = field(default_factory=lambda: os.getenv("HF_TOKEN") or None)
     max_length: int = field(default_factory=lambda: int(os.getenv("LAYA_MAX_LENGTH", "512")))
     threads: int = field(default_factory=lambda: int(os.getenv("LAYA_THREADS", "1")))

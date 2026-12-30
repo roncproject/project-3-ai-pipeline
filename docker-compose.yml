@@ -44,6 +44,7 @@ services:
       - "8080"
     environment:
       MODEL_FILE: ${LLAMA_MODEL_FILE:-SmolLM2-135M-Instruct-Q4_K_M.gguf}
+      MODEL_URL_FALLBACK: ${LLAMA_MODEL_URL_FALLBACK:-}
       MODEL_URL: ${LLAMA_MODEL_URL:-https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_K_M.gguf}
       LLAMA_CTX: ${LLAMA_CTX:-2048}
       LLAMA_THREADS: ${LLAMA_THREADS:-2}
@@ -71,6 +72,7 @@ services:
       - "8000"
     environment:
       LAYA_BACKEND: ${LAYA_BACKEND:-onnx}
+      HF_ENDPOINT_FALLBACK: ${HF_ENDPOINT_FALLBACK:-}
       LAYA_MODEL_REPO: ${LAYA_MODEL_REPO:-MoritzLaurer/ModernBERT-base-zeroshot-v2.0}
       LAYA_MODEL_REVISION: ${LAYA_MODEL_REVISION:-d421c4545a438fd006fb43f8b981c5d908faa1e1}
       LAYA_ONNX_FILE: ${LAYA_ONNX_FILE:-onnx/model_quantized.onnx}
@@ -126,6 +128,9 @@ services:
       # Only safe when the EB security group admits Cloudflare IP ranges only.
       TRUST_CF_CONNECTING_IP: ${TRUST_CF_CONNECTING_IP:-true}
       OUTPUT_WEBHOOK_URL: ${OUTPUT_WEBHOOK_URL:-}
+      JOB_DB_PATH: /data/jobs.db            # async jobs survive restarts/deploys
+    volumes:
+      - p3-consumer-data:/data
     networks:
       - p3-ai-net
       - p3-edge
@@ -179,3 +184,4 @@ volumes:
   # (EB replaces /var/app/current, a bind mount there would re-download every deploy).
   p3-llama-models:
   p3-laya-models:
+  p3-consumer-data:     # SQLite job store (JOB_DB_PATH)
