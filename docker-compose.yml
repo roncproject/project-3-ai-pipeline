@@ -37,14 +37,14 @@ services:
       context: ./project3-ai-pipeline
       dockerfile: llama-engine/Dockerfile
       args:
-        LLAMA_IMAGE: ${LLAMA_IMAGE:-ghcr.io/ggml-org/llama.cpp:server}
+        LLAMA_IMAGE: ${LLAMA_IMAGE:-ghcr.io/ggml-org/llama.cpp:server@sha256:78a923e719db95803ffc5d1ab7f2c34e75eaebf12aad0d22e4eeb2ecc6d1c97c}
     image: project3/llama-engine:latest
     container_name: llama-engine
     expose:
       - "8080"
     environment:
       MODEL_FILE: ${LLAMA_MODEL_FILE:-SmolLM2-135M-Instruct-Q4_K_M.gguf}
-      MODEL_URL: ${LLAMA_MODEL_URL:-https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf}
+      MODEL_URL: ${LLAMA_MODEL_URL:-https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_K_M.gguf}
       LLAMA_CTX: ${LLAMA_CTX:-2048}
       LLAMA_THREADS: ${LLAMA_THREADS:-2}
       LLAMA_PARALLEL: "1"
@@ -72,6 +72,7 @@ services:
     environment:
       LAYA_BACKEND: ${LAYA_BACKEND:-onnx}
       LAYA_MODEL_REPO: ${LAYA_MODEL_REPO:-MoritzLaurer/ModernBERT-base-zeroshot-v2.0}
+      LAYA_MODEL_REVISION: ${LAYA_MODEL_REVISION:-d421c4545a438fd006fb43f8b981c5d908faa1e1}
       LAYA_ONNX_FILE: ${LAYA_ONNX_FILE:-onnx/model_quantized.onnx}
       LAYA_DEFAULT_LABELS: ${PIPELINE_LABELS:-monument,sight,art,complaint}
       LAYA_MAX_LENGTH: ${LAYA_MAX_LENGTH:-512}
@@ -145,7 +146,7 @@ services:
   # host port 80 for RuhRohgue. In Cloudflare, route the hostname to
   # http://ai-consumer-app:8088. It sits on p3-edge only, so it cannot reach the engines.
   cloudflared:
-    image: cloudflare/cloudflared:${CLOUDFLARED_VERSION:-latest}
+    image: cloudflare/cloudflared:${CLOUDFLARED_VERSION:-2026.12.2}
     container_name: p3-cloudflared
     profiles: ["tunnel"]
     command: ["tunnel", "--no-autoupdate", "run"]

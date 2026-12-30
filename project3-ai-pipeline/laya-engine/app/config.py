@@ -14,7 +14,7 @@ class Settings:
     # "onnx" = real ModernBERT zero-shot model, "mock" = deterministic keyword scorer
     backend: str = field(default_factory=lambda: os.getenv("LAYA_BACKEND", "onnx").lower())
     model_repo: str = field(default_factory=lambda: os.getenv("LAYA_MODEL_REPO", "MoritzLaurer/ModernBERT-base-zeroshot-v2.0"))
-    model_revision: str = field(default_factory=lambda: os.getenv("LAYA_MODEL_REVISION", "main"))
+    model_revision: str = field(default_factory=lambda: os.getenv("LAYA_MODEL_REVISION", "d421c4545a438fd006fb43f8b981c5d908faa1e1"))
     onnx_file: str = field(default_factory=lambda: os.getenv("LAYA_ONNX_FILE", "onnx/model_quantized.onnx"))
     model_dir: str = field(default_factory=lambda: os.getenv("LAYA_MODEL_DIR", "/models"))
     hf_endpoint: str = field(default_factory=lambda: os.getenv("HF_ENDPOINT", "https://huggingface.co").rstrip("/"))

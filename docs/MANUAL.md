@@ -814,7 +814,7 @@ Set them locally in `.env`, and on EB as environment properties.
 | `P3_BIND_ADDR` | `0.0.0.0` | EB host address; `127.0.0.1` with the Tunnel |
 | `COMPOSE_PROFILES` | empty | `tunnel` starts the Cloudflare connector |
 | `CF_TUNNEL_TOKEN` | empty | Cloudflare Tunnel token |
-| `CLOUDFLARED_VERSION` | `latest` | connector image tag; pin it for reproducible deploys |
+| `CLOUDFLARED_VERSION` | `2026.12.2` | connector image tag; pin it for reproducible deploys |
 | `TRUST_CF_CONNECTING_IP` | `true` (EB), `false` (laptop) | use Cloudflare's client IP for rate limiting |
 | `RATE_LIMIT_PER_MINUTE` | `60` | API requests per client IP per minute (0 = off) |
 | `ENABLE_DOCS` | `false` (EB), `true` (laptop) | Swagger at `/docs` |
@@ -823,7 +823,7 @@ Set them locally in `.env`, and on EB as environment properties.
 | `LLM_MAX_TOKENS` / `LLM_TEMPERATURE` | `200` / `0.3` | reply length and creativity |
 | `OUTPUT_WEBHOOK_URL` | empty | POST every finished async job here |
 | `LLAMA_THREADS` / `LLAMA_CTX` | `2` / `2048` | SmolLM CPU threads and context size |
-| `LLAMA_IMAGE` | `ghcr.io/ggml-org/llama.cpp:server` | pin a build tag for reproducibility |
+| `LLAMA_IMAGE` | `ghcr.io/ggml-org/llama.cpp:server@sha256:78a923e7…` | pinned by digest; update deliberately |
 | `LAYA_BACKEND` | `onnx` | `mock` = keyword matcher (testing only) |
 | `LAYA_MODEL_REPO` / `LAYA_ONNX_FILE` | ModernBERT-base zero-shot / `onnx/model_quantized.onnx` | Laya model |
 | `LAYA_MAX_LENGTH` / `LAYA_THREADS` | `512` / `1` | Laya input length and threads |
