@@ -8,7 +8,7 @@ serves the embedded React dashboard ("Project 3 System Desk").
 
 | Container | What it does | Port | RAM limit |
 |---|---|---|---|
-| `llama-engine` | SmolLM2-135M-Instruct (Q4_K_M GGUF) on the official llama.cpp server | 8080, internal only | 400M |
+| `llama-engine` | SmolLM2-360M-Instruct (Q4_K_M GGUF) on the official llama.cpp server | 8080, internal only | 400M |
 | `laya-engine` | "Laya AI" System 1 decision engine: ModernBERT-base zero-shot, int8 ONNX | 8000, internal only | 550M |
 | `ai-consumer-app` | FastAPI orchestrator **and** the embedded React dashboard. Every `/api/*` call needs `X-API-Key` | EB host **80** → 8088; laptop 127.0.0.1:8088 | 150M |
 
@@ -18,7 +18,7 @@ browser ──HTTPS──► Cloudflare WAF ──► EB :80 ──► ai-consum
 ```
 
 Model weights are **not** in Git. The engines download them from Hugging Face on first boot
-(about 105 MB + 150 MB) and cache them in named Docker volumes.
+(about 270 MB + 150 MB) and cache them in named Docker volumes.
 
 ---
 

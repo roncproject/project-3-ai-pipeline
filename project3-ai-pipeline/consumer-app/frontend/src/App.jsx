@@ -112,7 +112,7 @@ export default function AIConsumerConsole() {
     <div className="desk">
       <header className="desk-header">
         <h1>🛰️ PROJECT 3 SYSTEM DESK: AI PIPELINE CONTROL</h1>
-        <p className="muted">Target: SmolLM2-135M + ModernBERT-base via Local Private Host</p>
+        <p className="muted">Target: SmolLM2-360M + ModernBERT-base via Local Private Host</p>
       </header>
 
       <div className="keyrow">

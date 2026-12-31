@@ -39,7 +39,7 @@ Placeholders used throughout:
                │  ai-consumer-app  (FastAPI + React dashboard, port 8088)           │
                │        │  private network p3-ai-net                                │
                │        ├──► laya-engine   ModernBERT zero-shot (System 1)  :8000   │
-               │        └──► llama-engine  SmolLM2-135M (System 2)          :8080   │
+               │        └──► llama-engine  SmolLM2-360M (System 2)          :8080   │
                │  RuhRohgue (Project 1) runs alongside, untouched                   │
                └────────────────────────────────────────────────────────────────────┘
 ```
@@ -229,8 +229,10 @@ Then:
 
 Later starts take seconds, because images and weights are cached.
 
-> **Note:** answers from SmolLM2-135M are short and sometimes inaccurate. It is a very small model, chosen to fit
-> the 400 MB budget. Expect roughly 0.1–0.5 s for the decision and a few seconds for the reply on a laptop CPU.
+> **Note:** the reply model is SmolLM2-360M (Q4_K_M), which fits the 400 MB limit with room to spare (about 300 MB in use).
+> It is still a small model: keep prompts short and do not rely on it for facts. On a laptop expect roughly 70 ms for the decision
+> and 0.3-3 s for the reply (see *Measured performance* below). To go back to the smaller SmolLM2-135M (about 105 MB download, about 120 MB
+> in use, noticeably less accurate), set `LLAMA_MODEL_FILE=SmolLM2-135M-Instruct-Q4_K_M.gguf` and `LLAMA_MODEL_URL` to the 135M file.
 
 ## A9. Test locally
 
@@ -917,3 +919,32 @@ calls (503) when no key is configured.
   <https://developers.cloudflare.com/ruleset-engine/rules-language/fields/reference/http.request.headers/>;
   Origin Rules — <https://developers.cloudflare.com/rules/origin-rules/features/>; running `cloudflared` in Docker —
   <https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/update-cloudflared/>
+
+## Measured performance (30-31 December 2026)
+
+Measured on a Windows 11 laptop with Docker Desktop (limits as in compose), not on the t3.medium. 20 calls to
+`/api/process` (Laya decision plus a 200-token reply), five different prompts, no other load:
+
+| | median | p95 | max |
+|---|---|---|---|
+| Whole request | 388 ms | 2.4 s | 2.9 s |
+| Laya decision | 67 ms | 108 ms | 295 ms |
+| SmolLM2-135M reply | 285 ms | 2.3 s | 2.8 s |
+
+Memory in use: ai-consumer-app 51 MiB of 150, llama-engine 126 MiB of 400 (135M), laya-engine 253 MiB of 550.
+
+SmolLM2-360M against 135M, same pinned llama.cpp image, 400 MB and 1.5 CPU limits, four prompts: median reply 1.7 s
+against 1.6 s; memory about 280-300 MiB against about 120 MiB. 360M answered correctly where 135M invented facts
+(the Night Watch: Rembrandt, Amsterdam, against a made-up "John Taylor"). That is why 360M is now the default. The full stack with 360M, same 20-call test: whole request median 1.1 s (p95 2.4 s),
+Laya 76 ms, reply 1.0 s; llama-engine 276 MiB of 400, laya-engine 269 MiB of 550, ai-consumer-app 39 MiB of 150.
+
+On the t3.medium, repeat this with `.\p3.cmd status` and a few calls while Project 1 is busy. If Project 1 suffers, lower
+`LLAMA_THREADS` to 1.
+
+## Disk space on Elastic Beanstalk
+
+Images take about 1 GB, the models about 400 MB (360M), plus build cache and logs. Set the environment's **root volume
+to at least 20 GB** (Configuration, Instances, Root volume; this replaces the instance, so do it in a quiet moment and
+for the whole environment, which Project 1 shares). The postdeploy hook `.platform/hooks/postdeploy/01_prune.sh`
+removes dangling images and build cache older than 7 days after every deploy; it never touches running containers or the
+model volumes. Check with `df -h /` on the instance.
