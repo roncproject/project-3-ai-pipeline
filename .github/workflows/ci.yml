@@ -16,12 +16,12 @@ jobs:
       - name: Consumer app tests
         working-directory: project3-ai-pipeline/consumer-app
         run: |
-          pip install -r requirements.txt pytest
+          pip install -r requirements-dev.txt
           python -m pytest -q tests
       - name: Laya engine tests
         working-directory: project3-ai-pipeline/laya-engine
         run: |
-          pip install -r requirements.txt pytest onnx   # onnx: builds the synthetic test model
+          pip install -r requirements-dev.txt
           python -m pytest -q tests
       - uses: actions/setup-node@v4
         with:

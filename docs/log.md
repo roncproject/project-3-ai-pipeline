@@ -97,6 +97,8 @@ changes an earlier one says so.
   manual.
 - All ten issues are closed; there are no open issues. Closed by merge: #1 to #10.
 - This entry written and the log brought up to date (PR #15).
+- Test requirements: `requirements-dev.txt` in both engines (pytest, and `onnx` for Laya),
+  used by CI and `p3 unittest`; the inline installs are gone.
 
 ## Open
 
@@ -104,4 +106,3 @@ changes an earlier one says so.
   t3.medium while Project 1 is busy; check the swap and prune hooks on the next Elastic Beanstalk deploy; set up the
   S3 or CloudFront mirror and fill `HF_ENDPOINT_FALLBACK` and `LLAMA_MODEL_URL_FALLBACK`
   if deploys should not depend on Hugging Face.
-- Add `onnx` to a test requirements file so the Laya tests run without a manual step.

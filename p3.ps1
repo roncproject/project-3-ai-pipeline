@@ -265,11 +265,11 @@ function Invoke-UnitTests {
     $root = (Get-Location).Path
     Write-Step "consumer-app unit tests"
     docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v "${root}\project3-ai-pipeline\consumer-app:/src" -w /src python:3.12-slim `
-        sh -c "pip install -q -r requirements.txt pytest && python -m pytest -q -p no:cacheprovider"
+        sh -c "pip install -q -r requirements-dev.txt && python -m pytest -q -p no:cacheprovider"
     $a = $LASTEXITCODE
     Write-Step "laya-engine unit tests"
     docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v "${root}\project3-ai-pipeline\laya-engine:/src" -w /src python:3.12-slim `
-        sh -c "pip install -q -r requirements.txt pytest onnx && python -m pytest -q -p no:cacheprovider"
+        sh -c "pip install -q -r requirements-dev.txt && python -m pytest -q -p no:cacheprovider"
     $b = $LASTEXITCODE
     Write-Step "React dashboard unit tests (copied inside the container, node_modules never touch your disk)"
     docker run --rm -v "${root}\project3-ai-pipeline\consumer-app\frontend:/src:ro" node:22-alpine `
