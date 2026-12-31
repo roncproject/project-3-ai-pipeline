@@ -92,7 +92,11 @@ changes an earlier one says so.
   - **#8 disk:** a postdeploy hook (`01_prune.sh`) removes dangling images and build cache
     older than 7 days after each deploy; the 20 GB root volume is a manual step, described
     in the manual because it affects the whole environment, Project 1 included.
-- Closed by merge: #1 to #7. #8 to #10 in the pull request that follows.
+- PR #14 (#8 to #10) merged after CI passed (20 s and 41 s for the mock-stack smoke test).
+  The measuring scripts stayed in the scratchpad; the numbers and the how-to are in the
+  manual.
+- All ten issues are closed; there are no open issues. Closed by merge: #1 to #10.
+- This entry written and the log brought up to date (PR #15).
 
 ## Open
 
