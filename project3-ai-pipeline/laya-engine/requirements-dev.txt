@@ -1,0 +1,5 @@
+# Test dependencies for the Laya engine (not installed in the image).
+#   pip install -r requirements-dev.txt && python -m pytest -q tests
+-r requirements.txt
+pytest
+onnx   # builds the small synthetic model used by the ONNX backend tests

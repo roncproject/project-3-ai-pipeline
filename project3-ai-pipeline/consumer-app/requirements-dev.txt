@@ -1,0 +1,4 @@
+# Test dependencies for the consumer app (not installed in the image).
+#   pip install -r requirements-dev.txt && python -m pytest -q tests
+-r requirements.txt
+pytest
