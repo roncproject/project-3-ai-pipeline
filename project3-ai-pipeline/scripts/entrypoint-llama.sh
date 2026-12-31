@@ -12,8 +12,8 @@
 set -eu
 
 MODEL_DIR="${MODEL_DIR:-/models}"
-MODEL_FILE="${MODEL_FILE:-SmolLM2-135M-Instruct-Q4_K_M.gguf}"
-MODEL_URL="${MODEL_URL:-https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/09816acd5d99df7be770d85ea30822623dab342c/SmolLM2-135M-Instruct-Q4_K_M.gguf}"
+MODEL_FILE="${MODEL_FILE:-SmolLM2-360M-Instruct-Q4_K_M.gguf}"
+MODEL_URL="${MODEL_URL:-https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF/resolve/7be6f65f1db715fe5dc5a4634c0d459b4eed42ec/SmolLM2-360M-Instruct-Q4_K_M.gguf}"
 MODEL_PATH="$MODEL_DIR/$MODEL_FILE"
 
 LLAMA_CTX="${LLAMA_CTX:-2048}"

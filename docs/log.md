@@ -41,6 +41,12 @@ changes an earlier one says so.
    unit tests and an end-to-end smoke test against the mock stack (no downloads, about a
    minute). The real models are checked locally with `p3 up` and `p3 test`.
 
+5. **SmolLM2-360M is the default reply model** (31 Dec, #10). Side by side with 135M, same
+   image and the 400 MB limit: the same speed (median reply 1.7 s against 1.6 s) and about
+   300 MiB in use, but correct answers where 135M invented facts. It stays well inside the
+   limit. Going back is two settings (`LLAMA_MODEL_FILE`, `LLAMA_MODEL_URL`). First boot
+   downloads 259 MB instead of about 105 MB.
+
 ## Sessions
 
 ### 30 October 2026
@@ -75,14 +81,23 @@ changes an earlier one says so.
     stack a job was submitted, the app container restarted, and the job was still there.
 - Tests: consumer 22, Laya 11 (run in a Python 3.12 container: the PC's Python 3.15 cannot
   build the dependencies).
-- Closed by merge: #1 to #7. Still open: #8, #9, #10.
+- Development log added (PR #13).
+- Low priority, #8 to #10:
+  - **#9 measured:** 20 calls on the laptop: whole request median 388 ms, Laya 67 ms,
+    reply 285 ms (135M). A first run showed 2.4 s: the client resolved `localhost` over IPv6
+    first, not the stack; measuring against 127.0.0.1 fixed it. Numbers in the manual.
+  - **#10 model:** compared 135M and 360M (decision 5) and made 360M the default. Full
+    stack afterwards: median 1.1 s, llama-engine 276 MiB of 400, `p3 test` all checks
+    passed.
+  - **#8 disk:** a postdeploy hook (`01_prune.sh`) removes dangling images and build cache
+    older than 7 days after each deploy; the 20 GB root volume is a manual step, described
+    in the manual because it affects the whole environment, Project 1 included.
+- Closed by merge: #1 to #7. #8 to #10 in the pull request that follows.
 
 ## Open
 
-- **Low priority:** #8 root volume of at least 20 GB and a periodic `docker image prune`
-  · #9 measure real response times and memory before tuning (`LLAMA_THREADS`) · #10 try
-  SmolLM2-360M Q4_K_M within the 400M limit.
-- **For the owner:** check the swap hook on the next Elastic Beanstalk deploy; set up the
+- **For the owner:** set the root volume to 20 GB (manual, *Disk space*); measure on the
+  t3.medium while Project 1 is busy; check the swap and prune hooks on the next Elastic Beanstalk deploy; set up the
   S3 or CloudFront mirror and fill `HF_ENDPOINT_FALLBACK` and `LLAMA_MODEL_URL_FALLBACK`
   if deploys should not depend on Hugging Face.
 - Add `onnx` to a test requirements file so the Laya tests run without a manual step.
