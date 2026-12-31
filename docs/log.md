@@ -97,8 +97,13 @@ changes an earlier one says so.
   manual.
 - All ten issues are closed; there are no open issues. Closed by merge: #1 to #10.
 - This entry written and the log brought up to date (PR #15).
-- Test requirements: `requirements-dev.txt` in both engines (pytest, and `onnx` for Laya),
-  used by CI and `p3 unittest`; the inline installs are gone.
+- Test requirements (PR #16, merged): `requirements-dev.txt` in both engines (pytest, and
+  `onnx` for Laya), used by CI and `p3 unittest`; the inline installs are gone. `p3 unittest`
+  passed all three suites (consumer 22, Laya 11, React 10) and CI passed (25 s and 46 s).
+- Outstanding work listed again and opened as issues #17 to #24: the hooks and the 360M model
+  untested on the real instance, the root volume, the model mirror, a manual note, an optional
+  CI job with real models, and this log update.
+- This update of the log: PR #25.
 
 ## Open
 
