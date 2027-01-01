@@ -255,9 +255,15 @@ The script exits with code 0 when everything passes, so it can also be used in s
 
 ### A9.2 Unit tests — `.\p3.cmd unittest`
 
-This runs 41 tests in throw-away containers: 21 for the consumer API and security, 10 for Laya and 10 for the
+This runs 43 tests in throw-away containers: 22 for the consumer API, security and job queue, 11 for Laya and 10 for the
 React dashboard. Nothing is installed on Windows; the dashboard tests copy the source into the container, so
 `node_modules` never appears in your folder.
+
+> **Why containers, and not plain `pytest` on Windows?** The dependencies (`pydantic-core`, `onnxruntime`) ship
+> prebuilt wheels only for the Python versions the images use (3.12). On a much newer Python, such as 3.15, `pip`
+> tries to compile them and fails. So run the tests through `.\p3.cmd unittest`. To run them by hand, use a
+> Python 3.12 container: `docker run --rm -v "${PWD}/project3-ai-pipeline/laya-engine:/srv" -w /srv python:3.12-slim sh -c "pip install -q -r requirements-dev.txt && python -m pytest -q tests"`
+> (swap `laya-engine` for `consumer-app` for the other one). The test dependencies are in each engine's `requirements-dev.txt`.
 
 ### A9.3 Manual test cases (dashboard)
 

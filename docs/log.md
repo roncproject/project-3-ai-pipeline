@@ -113,6 +113,12 @@ changes an earlier one says so.
   hook (all four need a real Elastic Beanstalk deploy), #21 model mirror, #23 manual note on
   running tests in containers, #24 optional CI job with the real models.
 - This update of the log: PR #26.
+- Low priority, #23 and #24 (PR #27):
+  - **#23:** the manual explains why the tests run in containers (no prebuilt wheels for
+    Python 3.15) and how to run them by hand; the test counts were corrected (43).
+  - **#24:** `real-models.yml` loads the real models and sends one request through the full
+    pipeline, weekly (Monday 05:00 UTC), by hand, and on a pull request that changes the
+    file. Weekly, not per pull request, to save Actions minutes.
 
 ## Open
 
