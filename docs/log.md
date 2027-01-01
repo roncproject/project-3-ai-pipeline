@@ -119,6 +119,13 @@ changes an earlier one says so.
   - **#24:** `real-models.yml` loads the real models and sends one request through the full
     pipeline, weekly (Monday 05:00 UTC), by hand, and on a pull request that changes the
     file. Weekly, not per pull request, to save Actions minutes.
+  - Merged after CI passed. The new job ran on its own pull request: 54 s, the real ONNX
+    model classified the test question as "art" at 97.7%, and memory was llama-engine 149 MiB
+    of 400, Laya 257 MiB of 550, consumer app 38 MiB of 150 (idle, after one request). Docker
+    Desktop was off, so the workflow was not tried locally; CI is its only run so far.
+- Closed by merge: #23 and #24. Five issues are open: #17 to #21, all waiting for the
+  owner (a real Elastic Beanstalk deploy, the root volume and the model mirror).
+- This update of the log: PR #28.
 
 ## Open
 
