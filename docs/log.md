@@ -105,6 +105,15 @@ changes an earlier one says so.
   CI job with real models, and this log update.
 - This update of the log: PR #25.
 
+### 1 January 2027
+
+- PR #25 merged after CI passed (27 s and 40 s): the log brought up to date with PR #16
+  and issues #17 to #24. Issue #22 closed by it.
+- Seven issues are open: #17 swap hook, #18 root volume, #19 the 360M model and #20 prune
+  hook (all four need a real Elastic Beanstalk deploy), #21 model mirror, #23 manual note on
+  running tests in containers, #24 optional CI job with the real models.
+- This update of the log: PR #26.
+
 ## Open
 
 - **For the owner:** set the root volume to 20 GB (manual, *Disk space*); measure on the
