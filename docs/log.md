@@ -127,6 +127,14 @@ changes an earlier one says so.
   owner (a real Elastic Beanstalk deploy, the root volume and the model mirror).
 - This update of the log: PR #28.
 
+### 2 January 2027
+
+- PR #28 merged after CI passed (37 s and 29 s): the log brought up to date with PR #27.
+- Open issues checked: five, #17 to #21, none of low priority. Estimated time left:
+  about 1 h 25 m for Claude and 2 h 20 m for the owner. #17 to #20 are one real Elastic
+  Beanstalk deploy; #21 is the S3 or CloudFront mirror.
+- This update of the log: PR #29.
+
 ## Open
 
 - **For the owner:** set the root volume to 20 GB (manual, *Disk space*); measure on the
